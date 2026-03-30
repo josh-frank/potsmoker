@@ -1,0 +1,23 @@
+{
+  "name": "potsmoker",
+  "version": "1.0.0",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "test": "jest",
+    "cli": "node cli.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/josh-frank/potsmoker.git"
+  },
+  "keywords": [
+    "poker"
+  ],
+  "author": "Josh Frank",
+  "bugs": {
+    "url": "https://github.com/josh-frank/potsmoker/issues"
+  },
+  "homepage": "https://github.com/josh-frank/potsmoker#readme",
+  "description": "A dank pokerizer algorithm"
+}
