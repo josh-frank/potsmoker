@@ -1,6 +1,6 @@
 {
   "name": "potsmoker",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "main": "index.js",
   "license": "MIT",
   "scripts": {
@@ -19,5 +19,8 @@
     "url": "https://github.com/josh-frank/potsmoker/issues"
   },
   "homepage": "https://github.com/josh-frank/potsmoker#readme",
-  "description": "A dank pokerizer algorithm"
+  "description": "A dank pokerizer algorithm",
+  "dependencies": {
+    "jest": "^30.3.0"
+  }
 }

@@ -26,7 +26,7 @@ exports.rankNames = [
   "King",
   "Ace",
 ];
-// Note the irregular spacing to correspond to how this represents suits as set bits [ 1, 2, 4, 8 ]
+// Note irregular spacing to correspond to how this represents suits as set bits [ 1, 2, 4, 8 ]
 exports.suitNames = [
   null,
   "Spades",
@@ -83,35 +83,38 @@ const topBits = (mask, n) => {
 // and look it up directly in the existing flushes[] table — no new table needed.
 
 exports.flushRank = hand => {
-  // Four buckets, one per suit bit value (index 1=Spades, 2=Hearts, 4=Diamonds, 8=Clubs)
   const suitRanks = [0, 0, 0, 0, 0, 0, 0, 0, 0];
 
   for (const card of hand) {
-    const suit = (card >>> 12) & 0xf; // e.g. 8, 4, 2, or 1
-    const rankBit = (card >>> 16) & 0x1fff; // one-hot rank bit (bit 0 = Two, bit 12 = Ace)
+    const suit = (card >>> 12) & 0xf;
+    const rankBit = (card >>> 16) & 0x1fff;
     suitRanks[suit] |= rankBit;
   }
 
-  // Check each suit bucket for 5+ cards (countBits >= 5)
   for (const suit of [1, 2, 4, 8]) {
     const ranks = suitRanks[suit];
-    // A flush exists when there are at least 5 set bits in the rank mask.
-    // We detect this cheaply: if clearing the bottom 4 bits still leaves something set.
-    // More precisely: subtract bits one by one — but fastest is just to check popcount >= 5.
-    // We use the same countBits trick from index.js inline here for speed:
     const bits =
       ranks - ((ranks >>> 1) & 0xdb6db6db) - ((ranks >>> 2) & 0x49249249);
     const count = ((bits + (bits >>> 3)) & 0xc71c71c7) % 63;
 
     if (count >= 5) {
-      // Take the top 5 ranked cards in this suit (highest ranks win)
+      // Check for straight flush — scan top-down so we find the best one first.
+      // Use flushes[window] to get the SF rank (1–10) from the existing table.
+      for (let top = 12; top >= 4; top--) {
+        const window = 0x1f << (top - 4);
+        if ((ranks & window) === window) return flushes[window];
+      }
+      // Wheel straight flush: A + 2-3-4-5 in the same suit
+      if (ranks & (1 << 12) && (ranks & 0xf) === 0xf)
+        return flushes[(1 << 12) | 0xf];
+
+      // Plain flush: best 5 cards by rank
       const best5 = topBits(ranks, 5);
-      // Look up in the existing flushes[] table — same index as 5-card flush bitmask
       return flushes[best5];
     }
   }
 
-  return 0; // no flush
+  return 0;
 };
 
 // ─── STRAIGHT DETECTION ──────────────────────────────────────────────────────
